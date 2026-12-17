@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mengesasha-crypto/sle-code/schemas/event.schema.json",
+  "title": "Событие в трёх слоях: факт → восприятие → поведение",
+  "description": "PROTOCOL.md §5. Названий схем, режимов и диагнозов нет ни в полях, ни в значениях.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "id",
+    "person",
+    "ts_local",
+    "source",
+    "taxonomy_version",
+    "censored",
+    "fact"
+  ],
+  "properties": {
+    "type": {
+      "const": "event"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+    },
+    "person": {
+      "type": "string",
+      "pattern": "^p[0-9]{2,4}$",
+      "description": "псевдоним, не имя"
+    },
+    "ts_local": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"
+    },
+    "ts_recorded": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"
+    },
+    "source": {
+      "enum": [
+        "diary",
+        "ping",
+        "sweep"
+      ]
+    },
+    "taxonomy_version": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-w\\d{2}$"
+    },
+    "recall": {
+      "type": "boolean",
+      "default": false,
+      "description": "реакция восстановлена по памяти (sweep) — в первичный исход не идёт"
+    },
+    "censored": {
+      "type": "boolean",
+      "description": "возможность была, окно реакции не наблюдалось"
+    },
+    "text_ref": {
+      "type": "string",
+      "description": "ссылка на сырой текст в локальном хранилище; сам текст сюда не кладётся"
+    },
+    "verified": {
+      "type": "boolean",
+      "description": "разметка подтверждена человеком или слепым вторым проходом"
+    },
+    "fact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "severity",
+        "normative",
+        "coder"
+      ],
+      "description": "проход А, слепой к реакции",
+      "properties": {
+        "class": {
+          "enum": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "none"
+          ]
+        },
+        "severity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "normative": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "hostility",
+            "shame_sadness",
+            "anxiety",
+            "numbness"
+          ],
+          "properties": {
+            "hostility": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "shame_sadness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "anxiety": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "numbness": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          "description": "ожидаемые состояния типичного взрослого в этой ситуации, 0–10"
+        },
+        "coder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "prompt_version"
+          ],
+          "properties": {
+            "model": {
+              "type": "string"
+            },
+            "prompt_version": {
+              "type": "string"
+            },
+            "human": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    "appraisal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rejected",
+        "criticized",
+        "controlled",
+        "coder"
+      ],
+      "description": "проход Б: воспринятое, медиатор",
+      "properties": {
+        "rejected": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "criticized": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "controlled": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "coder": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "model",
+            "prompt_version"
+          ],
+          "properties": {
+            "model": {
+              "type": "string"
+            },
+            "prompt_version": {
+              "type": "string"
+            },
+            "human": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        }
+      }
+    },
+    "behavior": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "argued",
+        "withdrew",
+        "gave_in",
+        "checked",
+        "retaliated",
+        "numbed_out",
+        "stated_need"
+      ],
+      "properties": {
+        "argued": {
+          "type": "boolean"
+        },
+        "withdrew": {
+          "type": "boolean"
+        },
+        "gave_in": {
+          "type": "boolean"
+        },
+        "checked": {
+          "type": "boolean"
+        },
+        "retaliated": {
+          "type": "boolean"
+        },
+        "numbed_out": {
+          "type": "boolean"
+        },
+        "stated_need": {
+          "type": "boolean"
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hostility",
+        "shame_sadness",
+        "anxiety",
+        "numbness"
+      ],
+      "properties": {
+        "hostility": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "shame_sadness": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "anxiety": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "numbness": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    },
+    "duration_min": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "сколько держалось состояние"
+    },
+    "window_h": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "censored": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "appraisal"
+              ]
+            },
+            {
+              "required": [
+                "behavior"
+              ]
+            },
+            {
+              "required": [
+                "state"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "appraisal",
+          "behavior",
+          "state"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "recall": {
+            "const": true
+          }
+        },
+        "required": [
+          "recall"
+        ]
+      },
+      "then": {
+        "properties": {
+          "source": {
+            "const": "sweep"
+          }
+        }
+      }
+    }
+  ]
+}

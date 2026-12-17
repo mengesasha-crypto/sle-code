@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mengesasha-crypto/sle-code/schemas/unexplained.schema.json",
+  "title": "Необъяснённый паттерн",
+  "description": "PROTOCOL.md §12. Описание нейтральное, без ярлыков.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "id",
+    "person",
+    "created",
+    "event_ids",
+    "reason",
+    "status"
+  ],
+  "properties": {
+    "type": {
+      "const": "unexplained"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+    },
+    "person": {
+      "type": "string",
+      "pattern": "^p[0-9]{2,4}$",
+      "description": "псевдоним, не имя"
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"
+    },
+    "event_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+      }
+    },
+    "reason": {
+      "enum": [
+        "disproportionate_uncovered",
+        "hypothesis_miss"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "status": {
+      "enum": [
+        "open",
+        "recurring",
+        "candidate_theme",
+        "promoted",
+        "closed"
+      ]
+    },
+    "criteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recurs_across_contexts": {
+          "type": "boolean"
+        },
+        "beats_mode_model": {
+          "type": "boolean"
+        },
+        "not_reducible": {
+          "type": "boolean"
+        },
+        "stable_over_time": {
+          "type": "boolean"
+        }
+      }
+    },
+    "promoted_to": {
+      "type": "string",
+      "pattern": "^H-[0-9]{3}$"
+    }
+  }
+}
