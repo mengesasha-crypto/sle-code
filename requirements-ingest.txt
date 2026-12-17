@@ -1,0 +1,6 @@
+# Для HTML-экспорта Telegram и обезличивания имён (src/ingest/tg_html.py, src/ingest/pseudonymize.py).
+# JSON-экспорт Telegram и Instagram читается без зависимостей.
+beautifulsoup4>=4.12
+lxml>=5.0
+pymorphy3>=2.0
+pymorphy3-dicts-ru>=2.4

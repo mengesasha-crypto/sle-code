@@ -383,6 +383,64 @@ def write_jsonl(path: Path, rows):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
+def ingest_tg_html(paths, cfg, tz, key_out, out_dir):
+    """HTML-экспорт Telegram: парсинг → обезличивание → ключ псевдонимов отдельно от базы."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import tg_html
+    from pseudonymize import Pseudonymizer
+
+    files = []
+    for p in paths:
+        files += sorted(p.glob("messages*.html")) if p.is_dir() else [p]
+    if key_out is None:
+        raise SystemExit("--telegram-html требует --key-out (ключ псевдонимов хранится отдельно от базы)")
+    if out_dir.resolve() in key_out.resolve().parents:
+        raise SystemExit("--key-out не должен лежать внутри --out")
+    names = {}
+    for label, p in cfg["participants"].items():
+        for dn in p.get("display_names", []):
+            names[dn] = label
+    raw, unknown = tg_html.parse_pages(files, cfg.get("exporter", "A"), names, tz)
+    pseudo = Pseudonymizer(cfg)
+    pseudo.prime(r.get("text") for r in raw)
+    msgs, reacts, meta = tg_html.normalize(raw, cfg, tz, pseudo)
+
+    def apply_all(fn):
+        for r in msgs:
+            r["text"] = fn(r["text"])
+            for blk, keys in (("media", ("file_name", "label", "title", "audio_title")),
+                              ("webpage", ("title", "description", "site"))):
+                if r.get(blk):
+                    for k in keys:
+                        if r[blk].get(k):
+                            r[blk][k] = fn(r[blk][k])
+
+    pseudo.finalize(apply_all)
+    key_out.parent.mkdir(parents=True, exist_ok=True)
+    key_out.write_text(json.dumps({"names": pseudo.key(), "forward_sources": meta["forward_sources"]},
+                                  ensure_ascii=False, indent=1), encoding="utf-8")
+    st = pseudo.stats
+    rep = ["\nHTML-экспорт Telegram:", f"  страниц: {len(files)}; неизвестных блоков: {sorted(unknown) or 'нет'}",
+           f"  часовой пояс экспорта (допущение): {cfg.get('timezone')}",
+           "  обезличено: " + ", ".join(f"{k} {v}" for k, v in sorted(st.items())),
+           f"  псевдонимов третьих лиц: {len(pseudo.placeholder)}; источников пересылок под псевдонимом: "
+           f"{len(meta['forward_sources'])}; мест (геоточки → L1…): {meta['locations']}",
+           f"  ответов на отсутствующие сообщения: {sum(1 for r in msgs if r.get('reply_to_missing'))}",
+           f"  время оценено по соседям (звонки, закрепления): {sum(1 for r in msgs if r.get('ts_estimated'))}"]
+    by = Counter((r["type"], r["sender"]) for r in msgs)
+    rep.append("  типы по отправителям: " + "; ".join(f"{t}/{s}: {n}" for (t, s), n in sorted(by.items())))
+    vd = Counter()
+    for r in msgs:
+        if r["type"] == "voice" and r.get("duration_s"):
+            vd[r["sender"]] += r["duration_s"]
+    rep.append("  голосовые, минут: " + ", ".join(f"{s} {round(v / 60)}" for s, v in sorted(vd.items())))
+    ra = Counter((x["actor"], x["actor_guess"]) for x in reacts)
+    rep.append("  реакции (кто / вероятно кто): " + "; ".join(f"{a}/{g}: {n}" for (a, g), n in ra.most_common()))
+    rep.append("  в HTML нет: автора одиночной реакции (дана догадка «второй участник»), времени правки, "
+               "длительности кружков, точного времени звонков и закреплений.\n")
+    return msgs, reacts, rep
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", required=True, type=Path)
@@ -390,6 +448,10 @@ def main(argv=None):
     ap.add_argument("--tg-chat-id", help="id чата, если экспорт полный, а не одного чата")
     ap.add_argument("--instagram", type=Path, action="append", default=[],
                     help="папка треда IG с message_*.json; можно несколько раз")
+    ap.add_argument("--telegram-html", type=Path, nargs="+", default=[],
+                    help="страницы HTML-экспорта Telegram (messages.html, messages2.html…) или папка с ними")
+    ap.add_argument("--key-out", type=Path,
+                    help="куда сохранить ключ псевдонимов (для --telegram-html); держать отдельно от базы")
     ap.add_argument("--out", required=True, type=Path)
     a = ap.parse_args(argv)
 
@@ -403,6 +465,10 @@ def main(argv=None):
     for d in a.instagram:
         m, r = parse_instagram(d, cfg, tz, masker)
         msgs += m; reacts += r
+    extra_report = []
+    if a.telegram_html:
+        m, r, extra_report = ingest_tg_html(a.telegram_html, cfg, tz, a.key_out, a.out)
+        msgs += m; reacts += r
     if not msgs:
         raise SystemExit("Нет входных данных: укажите --telegram и/или --instagram")
     msgs, n_dup = merge(msgs, cfg)
@@ -410,7 +476,7 @@ def main(argv=None):
     a.out.mkdir(parents=True, exist_ok=True)
     write_jsonl(a.out / "messages.jsonl", msgs)
     write_jsonl(a.out / "reactions.jsonl", reacts)
-    rep = report(msgs, reacts, n_dup, n_sessions)
+    rep = report(msgs, reacts, n_dup, n_sessions) + "\n".join(extra_report)
     (a.out / "report.txt").write_text(rep, encoding="utf-8")
     sys.stdout.write(rep)
 
