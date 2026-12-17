@@ -1,0 +1,15 @@
+{
+  "_comment": "Пример. Скопируйте в private/ingest.local.json и заполните там. Этот файл с реальными значениями в git не кладётся.",
+  "timezone": "Europe/Moscow",
+  "participants": {
+    "A": {"telegram_ids": ["user000000001"], "instagram_names": ["имя_в_инсте_A"]},
+    "B": {"telegram_ids": ["user000000002"], "instagram_names": ["имя_в_инсте_B"]}
+  },
+  "mask_names": {
+    "Имя": "[A]",
+    "Другоеимя": "[B]",
+    "Третьеимя": "[P1]"
+  },
+  "session_gap_hours": 2,
+  "cross_platform_dup_seconds": 120
+}
