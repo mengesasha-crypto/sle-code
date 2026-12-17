@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mengesasha-crypto/sle-code/schemas/forecast.schema.json",
+  "title": "Условный прогноз, append-only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "id",
+    "person",
+    "ts_made",
+    "event_class",
+    "hypothesis",
+    "p",
+    "forecaster"
+  ],
+  "properties": {
+    "type": {
+      "const": "forecast"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+    },
+    "person": {
+      "type": "string",
+      "pattern": "^p[0-9]{2,4}$",
+      "description": "псевдоним, не имя"
+    },
+    "ts_made": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}"
+    },
+    "event_class": {
+      "enum": [
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8"
+      ]
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:-]{1,64}$"
+    },
+    "hypothesis": {
+      "type": "string",
+      "pattern": "^(H-[0-9]{3}|B[0-3])$"
+    },
+    "p": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "forecaster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "prompt_version"
+      ],
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "prompt_version": {
+          "type": "string"
+        },
+        "human": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

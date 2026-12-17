@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- SLE: личные данные никогда не коммитятся (PROTOCOL.md §15) ---
+data/
+sle-data/
+private/
+*.jsonl
+!examples/*.jsonl
+!tests/**/*.jsonl

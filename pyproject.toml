@@ -1,0 +1,15 @@
+[project]
+name = "sle"
+version = "0.3.0"
+description = "Schema Learning Engine — каркас по PROTOCOL.md v0.3: схемы записей, валидатор, базовые частоты"
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.18", "PyYAML>=6"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.setuptools]
+packages = ["sle"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
